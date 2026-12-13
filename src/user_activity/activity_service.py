@@ -48,6 +48,10 @@ class UserActivityService(UserActivityServiceInterface):
             await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
             return
 
+        if not isinstance(token_data, dict):
+            await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+            return
+
         user_id = token_data.get("user_id")
         email = token_data.get("email")
 
