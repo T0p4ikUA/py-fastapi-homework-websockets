@@ -48,21 +48,8 @@ class UserActivityService(UserActivityServiceInterface):
             await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
             return
 
-        user_id = (
-            getattr(token_data, "user_id", None)
-            if not isinstance(token_data, dict)
-            else token_data.get("user_id")
-        )
-        if user_id is None and isinstance(token_data, dict):
-            user_id = token_data.get("sub") or token_data.get("id")
-        elif user_id is None:
-            user_id = getattr(token_data, "sub", None) or getattr(token_data, "id", None)
-
-        email = (
-            getattr(token_data, "email", None)
-            if not isinstance(token_data, dict)
-            else token_data.get("email")
-        )
+        user_id = token_data.get("user_id")
+        email = token_data.get("email")
 
         if user_id is None:
             await websocket.close(code=status.WS_1008_POLICY_VIOLATION)

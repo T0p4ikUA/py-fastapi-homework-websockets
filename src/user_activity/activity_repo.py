@@ -16,7 +16,6 @@ class UserActivityRepository(UserActivityRepoInterface):
         self.collection = db["user_activity"]
 
     async def create_user_activity(self, user_data: UserBaseDTO) -> None:
-        now = datetime.now(timezone.utc)
         await self.collection.update_one(
             {"user_id": user_data.id},
             {
@@ -24,7 +23,6 @@ class UserActivityRepository(UserActivityRepoInterface):
                     "user_id": user_data.id,
                     "email": user_data.email,
                     "status": "offline",
-                    "disconnected_at": now,
                 }
             },
             upsert=True,
@@ -48,7 +46,7 @@ class UserActivityRepository(UserActivityRepoInterface):
 
         doc = await self.collection.find_one(
             {"user_id": user_data.user_id},
-            {"_id": False},
+            {"_id": 0},
         )
         if doc is None:
             doc = {
@@ -61,6 +59,6 @@ class UserActivityRepository(UserActivityRepoInterface):
         return UserActivitySchema(**doc)
 
     async def get_all_active_users(self) -> List[UserActivitySchema]:
-        cursor = self.collection.find({"status": "online"}, {"_id": False})
+        cursor = self.collection.find({"status": "online"}, {"_id": 0})
         docs = await cursor.to_list(length=None)
         return [UserActivitySchema(**doc) for doc in docs]
